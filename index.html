@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060507">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>PRAMAAN Field</title>
+<meta name="claude:search" content="PRAMAAN Field, a phone demo that records a video, shows its SHA-256 fingerprint being computed, seals it in a hash-chained ledger and walks through a court report. Standalone demo with a dark ember theme. Also called a digital evidence chain-of-custody demo.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ember:#ff6a13;--ember2:#ff9a3c;--tx:#f4eee8;--mu:#a2968c;--ok:#2fd08a;--warn:#ffb02e;--bad:#ff5a4d;--line:#ff8a3d2b;--card:#0c0807d0}
+html{background:#060507}
+body{margin:0;color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:transparent;overscroll-behavior:none}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(1000px 560px at 50% 124%,#ff8a1f 0,#ff4d00b8 30%,transparent 72%),radial-gradient(640px 420px at 4% 108%,#d2400066,transparent 70%),radial-gradient(640px 420px at 98% 108%,#d2400055,transparent 70%),linear-gradient(#060507 0,#090605 58%,#1b0a04 100%)}
+body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px);background-size:64px 64px}
+.app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(env(safe-area-inset-bottom) + 14px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 10px}
+.brand{font:800 17px/1 system-ui;letter-spacing:.14em}.brand span{color:var(--ember2)}
+.who{font-size:12px;color:var(--mu);text-align:right;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who b{color:var(--tx)}
+.dots{display:flex;gap:6px;margin:0 0 14px}
+.dots i{flex:1;height:4px;border-radius:4px;background:#ffffff18;transition:background .3s}
+.dots i.on{background:var(--ember)}.dots i.done{background:#ff9a3c88}
+main{flex:1;display:flex;flex-direction:column;gap:14px}
+h1{font:800 27px/1.15 system-ui;letter-spacing:-.02em;margin:2px 0 0}
+h2{font:700 15px/1.3 system-ui;margin:0 0 8px}
+p{margin:0}.mu{color:var(--mu)}.sm{font-size:13px}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;backdrop-filter:blur(10px)}
+.hi{border-color:#ff8a3d66;box-shadow:0 0 40px -18px #ff6a13}
+.cta{position:sticky;bottom:0;padding-top:12px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(transparent,#060507cc 35%)}
+button,.btn{font:700 17px system-ui;border:0;border-radius:999px;padding:16px 20px;cursor:pointer;color:var(--tx);background:#ffffff12;border:1px solid #ff8a3d44;text-align:center;display:block;width:100%;transition:transform .12s,opacity .2s}
+button:active,.btn:active{transform:scale(.97)}
+.pri{background:linear-gradient(180deg,#ff9a3c,#ff4d00);color:#1a0700;border:0;box-shadow:0 0 34px -8px #ff6a13cc,inset 0 1px 0 #ffd9b8aa}
+.sec{background:#0c0807}
+button[disabled]{opacity:.4;pointer-events:none}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px}.kv dt{color:var(--mu)}.kv dd{margin:0;word-break:break-word;text-align:right}
+.pill{display:inline-block;font:700 12px system-ui;padding:3px 10px;border-radius:99px;border:1px solid}
+.p-ok{color:var(--ok);border-color:#2fd08a55;background:#2fd08a14}.p-w{color:var(--warn);border-color:#ffb02e55;background:#ffb02e14}.p-b{color:var(--bad);border-color:#ff5a4d55;background:#ff5a4d14}
+.big{font:800 24px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;color:var(--ember2);word-break:break-all}
+.hex{font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;color:#ffc89c;word-break:break-all}
+.stream{height:92px;overflow:hidden;font:11.5px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#ff9a3c;background:#00000066;border:1px solid var(--line);border-radius:12px;padding:8px 10px;white-space:pre}
+.bar{height:8px;border-radius:8px;background:#ffffff14;overflow:hidden}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9a3c,#ff4d00);transition:width .08s linear}
+.dig{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 4px;font:600 15px/1.3 ui-monospace,Menlo,Consolas,monospace;text-align:center}
+.dig span{background:#00000055;border:1px solid #ff8a3d22;border-radius:8px;padding:6px 0}
+.dig .x{color:#fff;background:#ff5a4d44;border-color:#ff5a4d}
+.dig2 .a{color:#ffd0a8}
+.blk{position:relative;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#0c0807d0}
+.blk.new{border-color:var(--ember);box-shadow:0 0 28px -10px #ff6a13}
+.blk+.blk:before{content:"";position:absolute;left:28px;top:-15px;height:15px;width:2px;background:linear-gradient(#ff8a3d,#ff8a3d55)}
+.blk small{display:block;color:var(--mu);font:11.5px/1.5 ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.stepl{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid #ffffff10}
+.stepl:first-child{border-top:0}
+.sn{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 13px system-ui;border:1px solid #ff8a3d55;color:var(--ember2)}
+.sn.ok{background:#2fd08a22;border-color:var(--ok);color:var(--ok)}.sn.cur{background:var(--ember);color:#1a0700;border-color:var(--ember)}
+.stamp{display:grid;place-items:center;padding:6px 0}
+.stamp svg{width:130px;height:130px}.stamp .ring{stroke-dasharray:480;stroke-dashoffset:480;animation:dr .8s .1s forwards}.stamp .chk{stroke-dasharray:130;stroke-dashoffset:130;animation:dr .5s .8s forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.sheet{position:fixed;inset:0;z-index:50;background:#000b;display:flex;align-items:flex-end;justify-content:center;animation:fi .2s}
+.sheet>div{width:min(560px,100%);max-height:92dvh;overflow:auto;background:#0b0706;border:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);animation:up .25s}
+.sheet iframe{width:100%;height:72dvh;border:0;border-radius:10px;background:#fff}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}@keyframes fi{from{opacity:0}to{opacity:1}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.pad button{padding:16px 0;font-size:22px;border-radius:16px}
+.pin{display:flex;gap:10px;justify-content:center;margin:12px 0}.pin i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ember2)}.pin i.f{background:var(--ember2)}
+input[type=text]{width:100%;background:#00000066;border:1px solid var(--line);border-radius:12px;color:var(--tx);font:16px system-ui;padding:12px}
+.hide{display:none}
+video{width:100%;border-radius:14px;background:#000;max-height:300px}
+.shake{animation:sh .35s}@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><div class="brand">PRA<span>MAAN</span> <span style="font-weight:600;letter-spacing:.06em;color:var(--mu);font-size:13px">Field</span></div><div class="who" id="who"></div></header>
+  <div class="dots" id="dots"></div>
+  <main id="main"></main>
+  <div class="cta" id="cta"></div>
+</div>
+<div id="layer"></div>
+
+<script>
+/* ---------- tiny helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const frame=()=>new Promise(r=>requestAnimationFrame(()=>r()));
+
+const J=b=>({method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+" MB":n>1024?(n/1024).toFixed(0)+" KB":n+" B";
+
+/* ---------- SHA-256, incremental, so the screen can show it working ---------- */
+const K=new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+class Sha{
+  constructor(){this.h=new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]);this.b=new Uint8Array(64);this.bl=0;this.total=0;this.w=new Uint32Array(64)}
+  clone(){const c=new Sha();c.h.set(this.h);c.b.set(this.b);c.bl=this.bl;c.total=this.total;return c}
+  _blk(d,o){const w=this.w,h=this.h;
+    for(let i=0;i<16;i++){const j=o+i*4;w[i]=(d[j]<<24)|(d[j+1]<<16)|(d[j+2]<<8)|d[j+3]}
+    for(let i=16;i<64;i++){const a=w[i-15],b=w[i-2];const s0=((a>>>7)|(a<<25))^((a>>>18)|(a<<14))^(a>>>3);const s1=((b>>>17)|(b<<15))^((b>>>19)|(b<<13))^(b>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+    let a=h[0],b=h[1],c=h[2],d2=h[3],e=h[4],f=h[5],g=h[6],hh=h[7];
+    for(let i=0;i<64;i++){const S1=((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7));const ch=(e&f)^(~e&g);const t1=(hh+S1+ch+K[i]+w[i])|0;const S0=((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10));const mj=(a&b)^(a&c)^(b&c);const t2=(S0+mj)|0;hh=g;g=f;f=e;e=(d2+t1)|0;d2=c;c=b;b=a;a=(t1+t2)|0}
+    h[0]=(h[0]+a)|0;h[1]=(h[1]+b)|0;h[2]=(h[2]+c)|0;h[3]=(h[3]+d2)|0;h[4]=(h[4]+e)|0;h[5]=(h[5]+f)|0;h[6]=(h[6]+g)|0;h[7]=(h[7]+hh)|0}
+  update(d){this.total+=d.length;let i=0;
+    if(this.bl){while(i<d.length&&this.bl<64)this.b[this.bl++]=d[i++];if(this.bl===64){this._blk(this.b,0);this.bl=0}}
+    for(;i+64<=d.length;i+=64)this._blk(d,i);
+    while(i<d.length)this.b[this.bl++]=d[i++]}
+  hex(){const c=this.clone();const bits=c.total*8;const padLen=((c.bl<56)?56:120)-c.bl;const pad=new Uint8Array(padLen+8);pad[0]=0x80;
+    const dv=new DataView(pad.buffer);dv.setUint32(padLen,Math.floor(bits/4294967296));dv.setUint32(padLen+4,bits>>>0);c.update(pad);
+    return Array.from(c.h,x=>(x>>>0).toString(16).padStart(8,"0")).join("")}
+}
+async function hashFile(file,onTick){
+  const n=file.size,step=Math.max(262144,Math.ceil(n/110)),sh=new Sha();let lastState=null,lastStart=0;
+  for(let o=0;o<n;o+=step){
+    const buf=new Uint8Array(await file.slice(o,Math.min(n,o+step)).arrayBuffer());
+    if(o+step>=n){lastState=sh.clone();lastStart=o}
+    sh.update(buf);
+    if(onTick)onTick(Math.min(n,o+step)/n,buf);
+    await frame();
+  }
+  if(n===0){lastState=sh.clone()}
+  return {hex:sh.hex(),lastState,lastStart};
+}
+
+/* ===== STANDALONE MODE: no server. Everything runs and is stored on this device. ===== */
+const STAND=true;
+const _enc=new TextEncoder();
+const shs=t=>{const x=new Sha();x.update(_enc.encode(t));return x.hex()};
+const LS="pf_standalone_v1";
+function ld(){try{return JSON.parse(localStorage.getItem(LS))||null}catch(e){return null}}
+function sv(){try{localStorage.setItem(LS,JSON.stringify(DB))}catch(e){}}
+function mkEntry(seq,prev,sha,purpose,ev,dev){const sig=shs(dev+"|"+sha+"|"+prev);const eh=shs(prev+"|"+sha+"|"+sig+"|"+seq);
+  return {seq,prev_hash:prev,evidence_id:ev,record:{sha256:sha,purpose},signature:sig,device_id:dev,entry_hash:eh}}
+let DB=ld();
+if(!DB){DB={ledger:[],cases:0,evid:0,certs:0,officers:[{id:"o0",name:"Station admin",role:"admin"}]};
+  let prev="0".repeat(64);
+  [["call_records.csv","Call records, Gaya Cyber PS (sample)"],["whatsapp_chat.txt","Seized phone chat export (sample)"],["bank_statement.pdf","Mule account statement (sample)"]].forEach((x,i)=>{
+    const sha=shs("seed-"+x[0]);const e=mkEntry(i+1,prev,sha,x[1],"seed"+i,"TK-OFF-0001");DB.ledger.push(e);prev=e.entry_hash});
+  DB.cases=3;DB.evid=3;DB.certs=3;sv()}
+let CUR={id:"o0",name:"Station admin",role:"admin"};const FILES={};const NAMES={};
+function merkle(h){if(!h.length)return "";let l=h.slice();while(l.length>1){const n=[];for(let i=0;i<l.length;i+=2)n.push(shs(l[i]+(l[i+1]||l[i])));l=n}return l[0]}
+function entropy(b){const c=new Array(256).fill(0);b.forEach(v=>c[v]++);let e=0;c.forEach(n=>{if(n){const p=n/b.length;e-=p*Math.log2(p)}});return Math.round(e*1000)/1000}
+async function api(url,opt){
+  await sleep(60);
+  const m=(opt&&opt.method)||"GET";let body=null;if(opt&&typeof opt.body==="string")try{body=JSON.parse(opt.body)}catch(e){}
+  if(url==="/api/auth/state")return {user:CUR};
+  if(url==="/api/auth/officers"){if(m==="POST"){const o={id:"o"+(DB.officers.length),name:body.name,role:body.role};DB.officers.push(o);sv();return o}return DB.officers}
+  if(url==="/api/auth/login"){const o=DB.officers.find(x=>x.id===body.officer_id);CUR=o;return {ok:true,user:o}}
+  if(url==="/api/system"){const t=[["cases",DB.cases],["evidence",DB.evid],["ledger",DB.ledger.length],["signatures",DB.ledger.length],["case_diary",DB.cases+DB.evid],["certificates_63",DB.certs],["officers",DB.officers.length],["findings",0]].map(a=>({name:a[0],rows:a[1]}));
+    return {tables:t,db_bytes:JSON.stringify(DB).length,db_path:"This phone's browser storage (standalone demo, no server)"}}
+  if(url==="/api/cases"&&m==="POST"){DB.cases++;sv();return {id:"CASE-"+shs(String(Date.now())).slice(0,6).toUpperCase(),title:body.title}}
+  let r;
+  if((r=url.match(/^\/api\/cases\/([^/]+)\/evidence$/))){
+    if(m==="GET")return Object.keys(NAMES).map(k=>({id:k,filename:NAMES[k]}));
+    const fd=opt.body,f=fd.get("files"),ch=JSON.parse(fd.get("client_hashes")||"{}");
+    const h=await hashFile(f);const buf=new Uint8Array(await f.slice(0,200000).arrayBuffer());
+    const id="EV-"+h.hex.slice(0,8);FILES[id]=f;NAMES[id]=f.name;DB.evid++;sv();
+    const emb=f.lastModified?new Date(f.lastModified).toISOString():null;
+    const kind=/video/.test(f.type)?"video":/image/.test(f.type)?"image":"file";
+    return [{evidence_id:id,id,filename:f.name,sha256:h.hex,code:h.hex.slice(0,4).toUpperCase()+"-"+h.hex.slice(4,8).toUpperCase()+"-"+h.hex.slice(8,12).toUpperCase(),kind,
+      capture_check:{status:ch[f.name]===h.hex?"match":"mismatch"},request:{id:"RQ-"+id},
+      meta:{sutra:{label:f.type||"unknown",verdict:"clean",entropy:entropy(buf),flags:[]},timecheck:{embedded:emb,sealed_at:new Date().toISOString(),flags:[],proof:"The bytes existed no later than the seal time and are unchanged since. What happened before the seal cannot be proved from the file alone."}}}]}
+  if((r=url.match(/^\/api\/desk\/approve\/RQ-(.+)$/))){
+    if(body.pin!=="246810")throw new Error("Wrong PIN");
+    const last=DB.ledger[DB.ledger.length-1];const f=FILES["EV-"+r[1]];
+    const sha=shs("x");const real=(window.S&&S.ev&&S.ev.sha256)||sha;
+    const e=mkEntry(DB.ledger.length+1,last?last.entry_hash:"0".repeat(64),real,"Seizure video, scene (demo)","EV-"+r[1],"TK-"+CUR.id.toUpperCase()+"-DEMO");
+    DB.ledger.push(e);sv();return {entry:e,receipt:"RCPT-"+e.entry_hash.slice(0,10).toUpperCase()}}
+  if(url==="/api/ledger")return {entries:DB.ledger};
+  if(url==="/api/ledger/verify"){let prev="0".repeat(64),ok=true;DB.ledger.forEach(e=>{const sig=shs(e.device_id+"|"+e.record.sha256+"|"+e.prev_hash);const eh=shs(e.prev_hash+"|"+e.record.sha256+"|"+e.signature+"|"+e.seq);
+      if(e.prev_hash!==prev||e.signature!==sig||e.entry_hash!==eh)ok=false;prev=e.entry_hash});
+    return {ok,entries:DB.ledger.length,head:prev,merkle_root:merkle(DB.ledger.map(e=>e.entry_hash))}}
+  if(/\/analyse$/.test(url))return {trace:["Sangrahak","Rakshak","Khojak","Tathya","Pratipaksh","Shabd Prahari","Sandarbh","Dwarpal"].map(a=>({agent:a}))};
+  if(/\/findings$/.test(url))return [];
+  if(/\/certificate$/.test(url)){DB.certs++;sv();return {id:"CERT-"+shs(String(Date.now())).slice(0,6).toUpperCase()}}
+  return {};
+}
+const _f=window.fetch?window.fetch.bind(window):null;
+window.fetch=async(u,o)=>{u=String(u);let r=u.match(/\/api\/evidence\/EV-([^/]+)\/original/);
+  if(r){const f=FILES["EV-"+r[1]];return f?new Response(f):new Response("",{status:404})}
+  if(u.indexOf("/api/")===0)return new Response("{}");return _f(u,o)};
+function reportHtml(){const e=S.ev||{};return `<body style="font:14px system-ui;padding:14px"><h2>PRAMAAN court report (standalone demo)</h2><p>Case ${S.case.id}: ${S.case.title}</p><p>File: ${e.filename}<br>SHA-256: <code style="word-break:break-all">${e.sha256}</code></p><p>Sealed by ${S.user?S.user.name:""} at ledger entry #${S.entry?S.entry.seq:""}. Receipt ${S.receipt||""}.</p><p>BSA s.63(4) certificate Part A: prepared as a draft. Part B to be signed by the expert on paper.</p><p><i>Demo page: nothing here is a legal document.</i></p></body>`}
+/* ---------- state ---------- */
+const S={screen:0,user:null,case:null,file:null,sha:null,hs:null,ev:null,receipt:null,entry:null,db0:null,steps:{},judge:false};
+const SCREENS=["start","scene","capture","hash","seal","chain","court","data"];
+const LABELS=["Start","Scene","Capture","Fingerprint","Seal","Chain","To court","Database"];
+function go(i){S.screen=i;draw()}
+function dots(){$("#dots").innerHTML=SCREENS.map((_,i)=>`<i class="${i<S.screen?"done":i===S.screen?"on":""}"></i>`).join("")}
+function who(){$("#who").innerHTML=S.user?`<b>${esc(S.user.name)}</b><br>${esc(S.user.role==="admin"?"administrator":"officer")}`:""}
+function setCta(html){$("#cta").innerHTML=html}
+function sheet(html){const l=$("#layer");l.innerHTML=`<div class="sheet" id="sh"><div>${html}<button class="sec" style="margin-top:14px" onclick="closeSheet()">Close</button></div></div>`;$("#sh").onclick=e=>{if(e.target.id==="sh")closeSheet()}}
+function closeSheet(){$("#layer").innerHTML=""}
+function menu(){
+  sheet(`<h2>Jump to a screen</h2>${LABELS.map((l,i)=>`<button class="sec" style="margin-top:8px;text-align:left" onclick="closeSheet();go(${i})">${i+1}. ${l}</button>`).join("")}
+  <button class="sec" style="margin-top:14px" onclick="resetDemo()">Start a fresh demo</button>`);
+}
+async function refreshUser(){try{const s=await api("/api/auth/state");S.user=s.user||null}catch(e){}who()}
+
+/* ---------- screens ---------- */
+function draw(){dots();who();window.scrollTo(0,0);const f=window["s_"+SCREENS[S.screen]];f()}
+
+function s_start(){
+  $("#main").innerHTML=`
+  <div><div class="mu sm">Capture companion</div><h1>See the proof being made.</h1></div>
+  <div class="card hi"><h2>Scene (illustrative)</h2>
+    <p>A packet of biscuits is found at a roadside checkpoint in Gaya, Bihar. The Investigating Officer reaches the spot. Under BNSS s.105 the seizure must be recorded on video.</p></div>
+  <div class="card"><h2>Today the Judge is the Investigating Officer</h2>
+    <p class="mu sm">The phone is handed over. The Judge records, the phone fingerprints the video in front of everyone, and the officer signs the seal with their own PIN.</p>
+    <label class="mu sm" style="display:block;margin:12px 0 6px">Name on the record</label><input type="text" id="jn" value="Hon. Judge (acting IO)">
+    <p class="mu sm" style="margin-top:10px">Demo PIN for this officer: <b class="mono" style="color:var(--ember2)">246810</b></p></div>
+  <div class="card"><p class="sm" style="color:var(--ember2)"><b>Standalone demo.</b> Runs only on this device. Same fingerprinting and chain logic as PRAMAAN; the signature here is a demo key, not the TrustKey.</p></div><div class="card"><div class="row"><div><div class="big" style="font-size:20px">0 bytes</div><div class="mu sm">sent to any other server</div></div><div><div class="big" style="font-size:20px;color:var(--ok)">Local</div><div class="mu sm">kept on the station machine</div></div></div></div>`;
+  setCta(`<button class="pri" onclick="beginDemo(true)">Hand over to the Judge</button><button onclick="beginDemo(false)">Continue as ${esc(S.user?S.user.name:"me")}</button><button class="sec" onclick="menu()" style="font-size:14px;padding:12px">Presenter menu</button>`);
+}
+async function beginDemo(asJudge){
+  const b=document.querySelectorAll("#cta button");b.forEach(x=>x.disabled=true);
+  try{
+    S.db0=await dbCounts();
+    if(asJudge){
+      const name=($("#jn").value||"Hon. Judge (acting IO)").trim();
+      const offs=await api("/api/auth/officers");let o=offs.find(x=>x.name===name);
+      if(!o){if(!S.user||S.user.role!=="admin")throw new Error("Only an administrator can add the acting officer. Sign in as the admin first.");
+        o=await api("/api/auth/officers",J({name,role:"io",pin:"246810"}))}
+      if(!S.user||S.user.id!==o.id){await api("/api/auth/login",J({officer_id:o.id,pin:"246810"}))}
+      S.judge=true;await refreshUser();
+    }
+    go(1);
+  }catch(e){alert(e.message);b.forEach(x=>x.disabled=false)}
+}
+async function dbCounts(){try{const s=await api("/api/system");const m={};s.tables.forEach(t=>m[t.name]=t.rows);return m}catch(e){return {}}}
+
+function s_scene(){
+  const fir=String(Math.floor(100+Math.random()*800)).padStart(4,"0")+"/2026";
+  $("#main").innerHTML=`<div><div class="mu sm">Step 1 of 6</div><h1>Open the case</h1></div>
+  <div class="card"><label class="mu sm" style="display:block;margin-bottom:6px">Case title</label><input type="text" id="ct" value="Biscuit packet recovered at checkpoint, Gaya (demo)">
+   <label class="mu sm" style="display:block;margin:12px 0 6px">FIR number</label><input type="text" id="cf" value="${fir}"></div>
+  <div class="card"><h2>What the law asks</h2><p class="sm mu">BNSS s.105: record the search and seizure on audio-video and send it to the Magistrate. BSA s.63(4): a certificate with the hash value for the electronic record.</p></div>`;
+  setCta(`<button class="pri" id="mk" onclick="mkCase()">Open case and go to the scene</button>`);
+}
+async function mkCase(){
+  const b=$("#mk");b.disabled=true;b.textContent="Opening…";
+  try{const c=await api("/api/cases",J({title:$("#ct").value.trim()||"Demo case",fir_no:$("#cf").value.trim()}));S.case={id:c.id,title:c.title||$("#ct").value,fir:$("#cf").value};go(2)}
+  catch(e){alert(e.message);b.disabled=false;b.textContent="Open case and go to the scene"}
+}
+
+let cam=null;
+function s_capture(){
+  const live=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.isSecureContext);
+  $("#main").innerHTML=`<div><div class="mu sm">Step 2 of 6 · ${esc(S.case.id)}</div><h1>Record the packet</h1><p class="mu" style="margin-top:6px">Walk around it. Show every side. 5 to 10 seconds is enough.</p></div>
+  <div class="card hi" id="cap"><label class="btn pri" for="rec" style="padding:22px 20px;font-size:20px">Record video<div style="font:500 13px system-ui;opacity:.8">वीडियो रिकॉर्ड करें</div></label>
+    <input id="rec" type="file" accept="video/*" capture="environment" class="hide"></div>
+  <div class="card"><div id="prev" class="mu sm">Nothing recorded yet.</div></div>
+  <div class="row">${live?`<button class="sec" id="lv" style="font-size:14px;padding:12px">Camera inside the app</button>`:""}<button class="sec" id="tc" style="font-size:14px;padding:12px">No camera? Test clip</button></div>
+  <label class="btn sec" for="pick" style="font-size:14px;padding:12px">Choose an existing file</label><input id="pick" type="file" class="hide">`;
+  setCta(`<button class="pri" id="nx" disabled onclick="go(3)">Fingerprint this video</button>`);
+  const take=f=>{if(!f)return;S.file=f;S.sha=null;S.ev=null;
+    const url=URL.createObjectURL(f);const isV=/video/.test(f.type)||/\.(mp4|mov|webm|3gp)$/i.test(f.name);
+    $("#prev").innerHTML=(isV?`<video src="${url}" controls playsinline muted></video>`:"")+`<div style="margin-top:8px"><b>${esc(f.name)}</b> · ${kb(f.size)}</div>`;
+    $("#nx").disabled=false};
+  $("#rec").onchange=e=>take(e.target.files[0]);$("#pick").onchange=e=>take(e.target.files[0]);
+  $("#tc").onclick=async()=>{$("#tc").disabled=true;take(await testClip());$("#tc").disabled=false};
+  if(live)$("#lv").onclick=()=>liveCam(take);
+}
+async function testClip(){
+  const c=document.createElement("canvas");c.width=480;c.height=270;const x=c.getContext("2d");
+  const st=c.captureStream(20);const mr=new MediaRecorder(st);const ch=[];mr.ondataavailable=e=>ch.push(e.data);mr.start();
+  const t0=performance.now();while(performance.now()-t0<3000){const t=(performance.now()-t0)/1000;x.fillStyle="#1b0a04";x.fillRect(0,0,480,270);x.fillStyle="#ff6a13";x.fillRect(40+t*110,90,90,90);x.fillStyle="#fff";x.font="20px sans-serif";x.fillText("PRAMAAN test clip "+new Date().toLocaleTimeString(),24,40);await frame()}
+  mr.stop();await new Promise(r=>mr.onstop=r);return new File(ch,"test_clip.webm",{type:"video/webm"});
+}
+async function liveCam(take){
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:true});
+    sheet(`<h2>Camera</h2><video id="lvv" autoplay playsinline muted></video><button class="pri" id="lvb" style="margin-top:12px">Start recording</button>`);
+    $("#lvv").srcObject=st;let mr=null,ch=[];
+    $("#lvb").onclick=()=>{if(!mr){mr=new MediaRecorder(st);mr.ondataavailable=e=>ch.push(e.data);mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());closeSheet();take(new File(ch,"scene_"+Date.now()+".webm",{type:mr.mimeType||"video/webm"}))};mr.start();$("#lvb").textContent="Stop"}else mr.stop()};
+  }catch(e){alert("Camera not available here. Use Record video instead.")}
+}
+
+/* ----- fingerprint ----- */
+function s_hash(){
+  const f=S.file;if(!f){go(2);return}
+  $("#main").innerHTML=`<div><div class="mu sm">Step 3 of 6</div><h1>The video's fingerprint</h1><p class="mu" style="margin-top:6px">${esc(f.name)} · ${kb(f.size)}</p></div>
+  <div class="card hi"><div class="stream mono" id="st"></div><div class="bar" style="margin-top:12px"><i id="pb"></i></div><div class="row" style="margin-top:8px"><div class="mu sm" id="pt">Reading the bytes…</div><div class="mu sm" style="text-align:right" id="pp">0%</div></div></div>
+  <div class="card hide" id="res"><h2>SHA-256 digest</h2><div class="dig" id="dg"></div>
+    <div style="margin-top:14px" class="mu sm">Footprint code</div><div class="big" id="code"></div>
+    <div class="sm mu" style="margin-top:10px" id="chk"></div></div>
+  <div class="card hide" id="tam"><h2>Now change one byte</h2><p class="sm mu">Imagine someone edits one tiny thing in the video after it was recorded.</p>
+    <button class="sec" id="tb" style="margin-top:10px">Change 1 byte and fingerprint again</button><div id="tr" style="margin-top:12px"></div></div>`;
+  setCta(`<button class="pri" id="nx" disabled onclick="go(4)">Seal it with the officer's key</button>`);
+  const st=$("#st");
+  hashFile(f,(p,buf)=>{
+    $("#pb").style.width=(p*100).toFixed(0)+"%";$("#pp").textContent=(p*100).toFixed(0)+"%";
+    let t="";for(let r=0;r<5;r++){let l="";for(let i=0;i<16&&r*16+i<buf.length;i++)l+=buf[r*16+i].toString(16).padStart(2,"0")+" ";t+=l+"\n"}st.textContent=t;
+  }).then(async h=>{
+    S.sha=h.hex;S.hs=h;$("#pt").textContent="Done. Every byte went in.";
+    $("#res").classList.remove("hide");await reveal(S.sha);
+    $("#code").textContent=S.sha.slice(0,16).toUpperCase().match(/.{4}/g).join("-");
+    try{if(crypto&&crypto.subtle){const d=await crypto.subtle.digest("SHA-256",await f.arrayBuffer());const x=Array.from(new Uint8Array(d),b=>b.toString(16).padStart(2,"0")).join("");
+      $("#chk").innerHTML=x===S.sha?`<span class="pill p-ok">✓ Checked again with the phone's built-in crypto: same answer</span>`:`<span class="pill p-b">Mismatch with built-in crypto</span>`}
+      else $("#chk").textContent="Computed on this phone, in this page. Not sent anywhere."}catch(e){$("#chk").textContent="Computed on this phone, in this page. Not sent anywhere."}
+    $("#tam").classList.remove("hide");$("#nx").disabled=false;
+    $("#tb").onclick=tamper;
+  });
+}
+async function reveal(hex){
+  const el=$("#dg");el.innerHTML=hex.match(/.{8}/g).map(()=>`<span>········</span>`).join("");
+  const sp=[...el.children];const H="0123456789abcdef";
+  for(let k=0;k<hex.length;k++){
+    for(let s=0;s<1;s++){}
+    if(k%2===0){await frame();for(let g=0;g<8;g++){const base=g*8;let t="";for(let i=0;i<8;i++){const idx=base+i;t+=idx<=k?hex[idx]:H[Math.random()*16|0]}sp[g].textContent=t}}
+  }
+  sp.forEach((s,g)=>s.textContent=hex.slice(g*8,g*8+8));
+}
+async function tamper(){
+  const b=$("#tb");b.disabled=true;const f=S.file,hs=S.hs;
+  const st=hs.lastState.clone();const n=f.size;
+  const buf=new Uint8Array(await f.slice(hs.lastStart,n).arrayBuffer());
+  const pos=buf.length>1?Math.floor(Math.random()*buf.length):0;const abs=hs.lastStart+pos;const old=buf[pos];buf[pos]=old^1;
+  st.update(buf);const h2=st.hex();
+  let diff=0,bits=0;const mark=[];for(let i=0;i<64;i++){if(S.sha[i]!==h2[i]){diff++;mark.push(i)}const x=parseInt(S.sha[i],16)^parseInt(h2[i],16);bits+=[0,1,1,2,1,2,2,3,1,2,2,3,2,3,3,4][x]}
+  const grid=(h,m)=>`<div class="dig dig2">${h.match(/.{8}/g).map((s,g)=>`<span>${[...s].map((c,i)=>m&&m.includes(g*8+i)?`<b class="x" style="background:#ff5a4d44;color:#fff;border-radius:3px">${c}</b>`:c).join("")}</span>`).join("")}</div>`;
+  $("#tr").innerHTML=`<p class="sm"><b>Byte ${abs.toLocaleString()} of ${n.toLocaleString()}</b> changed from <span class="mono">${old.toString(16).padStart(2,"0")}</span> to <span class="mono">${(old^1).toString(16).padStart(2,"0")}</span>. One bit.</p>
+  <div class="mu sm" style="margin:10px 0 6px">Original</div>${grid(S.sha)}<div class="mu sm" style="margin:10px 0 6px">After the change</div>${grid(h2,mark)}
+  <p style="margin-top:12px"><span class="pill p-b">${diff} of 64 characters changed</span> <span class="pill p-w">${bits} of 256 bits flipped</span></p>
+  <p class="sm mu" style="margin-top:10px">That is why a sealed fingerprint cannot hide an edit.</p>`;
+  b.textContent="Change another byte";b.disabled=false;
+}
+
+/* ----- seal ----- */
+function s_seal(){
+  if(!S.sha){go(3);return}
+  $("#main").innerHTML=`<div><div class="mu sm">Step 4 of 6</div><h1>Seal it</h1></div>
+  <div class="card hi" id="sl"><p>In the full system the phone sends the video to the station. In this standalone demo the page fingerprints the file a second time, separately, and compares.</p></div>`;
+  setCta(`<button class="pri" id="sd" onclick="doSend()">Run the second check</button>`);
+  if(S.ev&&S.receipt)showSealed();
+}
+async function doSend(){
+  const b=$("#sd");b.disabled=true;b.textContent="Sending…";
+  try{
+    const fd=new FormData();fd.append("files",S.file,S.file.name);fd.append("officer_id",S.user?S.user.id:"");
+    fd.append("client_hashes",JSON.stringify({[S.file.name]:S.sha}));
+    const r=await api(`/api/cases/${S.case.id}/evidence`,{method:"POST",body:fd});S.ev=r[0];
+    const cc=S.ev.capture_check||{};
+    $("#sl").innerHTML=`<h2>Two fingerprints, computed separately</h2>
+     <div class="mu sm">Phone</div><div class="hex">${esc(S.sha)}</div>
+     <div class="mu sm" style="margin-top:8px">Second check</div><div class="hex">${esc(S.ev.sha256)}</div>
+     <p style="margin-top:12px">${cc.status==="match"?`<span class="pill p-ok">✓ They match</span>`:`<span class="pill p-b">✗ They do not match</span>`}</p>`;
+    b.disabled=false;b.textContent="Officer signs with PIN";b.onclick=askPin;
+    if(cc.status!=="match"){b.disabled=true}
+  }catch(e){alert(e.message);b.disabled=false;b.textContent="Run the second check"}
+}
+function askPin(){
+  let pin="";
+  const paint=()=>{if(!$("#pd"))return;$("#pd").innerHTML=Array.from({length:6},(_,i)=>`<i class="${i<pin.length?"f":""}"></i>`).join("")};
+  sheet(`<h2>${esc(S.user?S.user.name:"Officer")}, sign with your PIN</h2><p class="sm mu">Your PIN unlocks your TrustKey. The key signs this exact fingerprint.</p>
+   <div class="pin" id="pd"></div><div class="pad" id="pad">${[1,2,3,4,5,6,7,8,9,"⌫",0,"OK"].map(k=>`<button class="sec" data-k="${k}">${k}</button>`).join("")}</div><div class="sm" id="pe" style="color:var(--bad);min-height:20px;margin-top:8px;text-align:center"></div>`);
+  paint();
+  $("#pad").onclick=async e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;
+    if(k==="⌫")pin=pin.slice(0,-1);else if(k==="OK"){if(pin.length<6){$("#pe").textContent="Enter the 6-digit PIN";return}
+      try{const x=await api(`/api/desk/approve/${S.ev.request.id}`,J({approve:true,pin}));S.entry=x.entry;S.receipt=x.receipt||(x.entry&&x.entry.receipt);closeSheet();showSealed();return}
+      catch(er){$("#pe").textContent=er.message;pin="";$("#pad").classList.add("shake");setTimeout(()=>$("#pad").classList.remove("shake"),400)}}
+    else if(pin.length<12)pin+=k;paint()};
+}
+function showSealed(){
+  $("#sl").innerHTML=`<div class="stamp"><svg viewBox="0 0 170 170"><circle class="ring" cx="85" cy="85" r="76" fill="none" stroke="#2fd08a" stroke-width="8" stroke-linecap="round" transform="rotate(-90 85 85)"/><path class="chk" d="M52 88l22 22 44-48" fill="none" stroke="#2fd08a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+   <h2 style="text-align:center;color:var(--ok);font-size:22px">Sealed and signed</h2>
+   <dl class="kv" style="margin-top:10px"><dt>Receipt</dt><dd class="mono">${esc(S.receipt||"")}</dd><dt>Signed by</dt><dd>${esc(S.user?S.user.name:"")}</dd><dt>Key</dt><dd class="mono">${esc((S.entry&&S.entry.device_id)||"")}</dd><dt>Algorithm</dt><dd>Demo software key (the real station uses ECDSA P-256)</dd><dt>Ledger entry</dt><dd>#${esc(S.entry?S.entry.seq:"")}</dd></dl>`;
+  setCta(`<button class="sec" onclick="showMeta()">Metadata report</button><button class="pri" onclick="go(5)">See the chain</button>`);
+}
+function showMeta(){
+  const e=S.ev||{},m=e.meta||{},su=m.sutra||{},tc=m.timecheck||{},cc=e.capture_check||{};
+  let gap="";if(tc.embedded&&tc.sealed_at){const d=(new Date(tc.sealed_at)-new Date(tc.embedded))/36e5;if(isFinite(d))gap=`<dt>Gap</dt><dd>${d<1?Math.round(d*60)+" min":d.toFixed(1)+" hours"} between recording and seal</dd>`}
+  const flags=[...(su.flags||[]).map(f=>f.message),...(tc.flags||[])];
+  sheet(`<h2>Metadata report</h2><p class="sm mu">What the file itself tells us. Indicators for the expert, not a verdict.</p>
+  <dl class="kv" style="margin-top:10px"><dt>File</dt><dd>${esc(e.filename||"")}</dd><dt>Size</dt><dd>${kb(S.file?S.file.size:0)}</dd><dt>Kind</dt><dd>${esc(e.kind||"")}</dd>
+  <dt>Real type (FileSense)</dt><dd>${esc(su.label||"–")}</dd><dt>Disguise check</dt><dd>${esc(su.verdict||"–")}</dd><dt>Entropy</dt><dd>${su.entropy!=null?su.entropy+" / 8":"–"}</dd>
+  <dt>Time inside file</dt><dd>${esc(tc.embedded||"none found")}</dd><dt>Sealed at</dt><dd>${esc(tc.sealed_at||"")}</dd>${gap}
+  <dt>Phone = station</dt><dd>${cc.status==="match"?"✓ match":"✗ "+esc(cc.status||"")}</dd><dt>Footprint code</dt><dd class="mono">${esc(e.code||"")}</dd></dl>
+  ${flags.length?`<div style="margin-top:12px">${flags.map(f=>`<p class="sm" style="margin-top:6px"><span class="pill p-w">note</span> ${esc(f)}</p>`).join("")}</div>`:""}
+  <p class="sm mu" style="margin-top:14px">${esc(tc.proof||"The bytes existed no later than the seal time and are unchanged since. What happened before the seal cannot be proved from the file alone.")}</p>`);
+}
+
+/* ----- chain ----- */
+async function s_chain(){
+  $("#main").innerHTML=`<div><div class="mu sm">Step 5 of 6</div><h1>The chain</h1><p class="mu" style="margin-top:6px">Every signature includes the fingerprint of the one before it.</p></div><div id="ch" class="mu">Loading…</div><div class="card" id="vr"></div>`;
+  setCta(`<button class="sec" id="vb">Verify the whole chain</button><button class="pri" onclick="go(6)">Follow it to court</button>`);
+  try{
+    const led=await api("/api/ledger");const arr=(Array.isArray(led)?led:(led.entries||[])).sort((a,b)=>a.seq-b.seq);const last=arr.slice(-4);
+    let names={};try{(await api(`/api/cases/${S.case.id}/evidence`)).forEach(x=>names[x.id]=x.filename)}catch(e){}
+    $("#ch").innerHTML=(arr.length>4?`<div class="mu sm" style="margin-bottom:8px">…${arr.length-4} earlier entries</div>`:"")+last.map(x=>`<div class="blk ${S.entry&&x.seq===S.entry.seq?"new":""}"><div class="row"><b>Entry #${x.seq}</b><span class="mu sm" style="text-align:right">${esc((x.record&&x.record.purpose)||"")}</span></div>
+      <div class="sm">${esc(names[x.evidence_id]||x.evidence_id)}</div>
+      <small>sha256 ${esc(((x.record&&x.record.sha256)||"").slice(0,24))}…<br>signature ${esc((x.signature||"").slice(0,24))}…<br>previous ${esc((x.prev_hash||"").slice(0,24))}…<br>this entry ${esc((x.entry_hash||"").slice(0,24))}…</small></div>`).join("");
+  }catch(e){$("#ch").textContent=e.message}
+  $("#vb").onclick=async()=>{
+    $("#vb").disabled=true;$("#vr").innerHTML=`<span class="mu">Re-checking every link…</span>`;await sleep(700);
+    try{const v=await api("/api/ledger/verify");
+      let re="";try{if(S.ev){const r=await fetch(`/api/evidence/${S.ev.evidence_id}/original`);if(r.ok){const f=new File([await r.blob()],"orig");const h=await hashFile(f);re=h.hex===S.ev.sha256?`<p style="margin-top:10px"><span class="pill p-ok">✓ The stored original still hashes to the sealed fingerprint</span></p>`:`<p style="margin-top:10px"><span class="pill p-b">✗ The stored file no longer matches</span></p>`}}}catch(e){}
+      $("#vr").innerHTML=`<h2>${v.ok?"Chain intact":"Chain broken"}</h2><p><span class="pill ${v.ok?"p-ok":"p-b"}">${v.ok?"✓":"✗"} ${v.entries} ${v.entries===1?"entry":"entries"} checked</span></p>
+       <dl class="kv" style="margin-top:10px"><dt>Head</dt><dd class="mono sm">${esc((v.head||"").slice(0,20))}…</dd><dt>Merkle root</dt><dd class="mono sm">${esc((v.merkle_root||"").slice(0,20))}…</dd></dl>${re}`;
+    }catch(e){$("#vr").textContent=e.message}$("#vb").disabled=false};
+}
+
+/* ----- to court ----- */
+const FLOW=[
+ ["Capture","The Investigating Officer records the seizure."],
+ ["Fingerprint","The phone and the station both compute SHA-256."],
+ ["TrustKey sign","The officer's key signs the fingerprint."],
+ ["AI agents","Four agents look for leads and doubt each other."],
+ ["Officer decides","Only a named officer can approve a lead."],
+ ["Certificate","BSA s.63(4) Part A is prepared and saved."],
+ ["Court report","One report for the Magistrate."]];
+function s_court(){
+  if(!S.ev){go(4);return}
+  S.steps.a=S.steps.a||(S.ev?3:0);
+  const done=S.steps.a;
+  $("#main").innerHTML=`<div><div class="mu sm">Step 6 of 6</div><h1>From the scene to court</h1></div>
+  <div class="card">${FLOW.map((s,i)=>`<div class="stepl"><div class="sn ${i<done?"ok":i===done?"cur":""}">${i<done?"✓":i+1}</div><div style="flex:1"><b>${s[0]}</b><div class="sm mu">${s[1]}</div><div class="sm" id="r${i}">${esc((S.steps["r"+i])||"")}</div></div></div>`).join("")}</div>`;
+  const nxt=done>=FLOW.length?`<button class="pri" onclick="go(7)">Where is it stored?</button>`:`<button class="pri" id="nx" onclick="courtStep()">${["","","","Run the agents","Officer review","Prepare the certificate","Open the court report"][done]}</button>`;
+  setCta(`${nxt}<button class="sec" onclick="showMeta()" style="font-size:14px;padding:12px">Metadata report</button>`);
+}
+async function courtStep(){
+  const b=$("#nx");b.disabled=true;const a=S.steps.a;
+  try{
+    if(a===3){const r=await api(`/api/cases/${S.case.id}/analyse`,{method:"POST"});const f=await api(`/api/cases/${S.case.id}/findings`);S.findings=f;
+      S.steps.r3=f.length?`${f.length} lead(s) found. Each cites exact records.`:"No leads from this video alone. Agents never guess.";
+      const ag=(r.trace||r.events||[]).map(x=>x.agent).filter(Boolean);const uniq=[...new Set(ag)];if(uniq.length)S.steps.r3+=" Agents: "+uniq.join(", ")+".";S.steps.a=4}
+    else if(a===4){const w=(S.findings||[]).filter(x=>x.status==="awaiting_officer");
+      for(const x of w){await api(`/api/findings/${x.id}/approve`,J({officer_id:S.user.id}))}
+      S.steps.r4=w.length?`${w.length} lead(s) approved by ${S.user.name}.`:"Nothing to approve. The decision stays with the officer.";S.steps.a=5}
+    else if(a===5){const c=await api(`/api/cases/${S.case.id}/certificate`,J({evidence_id:S.ev.evidence_id,part:"A",signer:S.user.name,designation:"Investigating Officer"}));
+      S.steps.r5=`${c.id} saved to the station folder. Draft until signed on paper.`;S.steps.a=6}
+    else if(a===6){S.steps.a=7;S.steps.r6="Opened.";s_court();sheet(`<h2>Court report</h2><iframe srcdoc="${esc(reportHtml())}"></iframe>`);return}
+  }catch(e){alert(e.message)}
+  s_court();
+}
+
+/* ----- database + network ----- */
+async function s_data(){
+  $("#main").innerHTML=`<div><div class="mu sm">Where it lives</div><h1>Our own database</h1><p class="mu" style="margin-top:6px">Everything you just did was written here, on this device.</p></div><div class="card" id="db">Loading…</div><div class="card" id="nw"></div>`;
+  setCta(`<button class="pri" onclick="resetDemo()">Run it again</button><button class="sec" onclick="takeBack()">Take the phone back</button>`);
+  try{const s=await api("/api/system");const d0=S.db0||{};
+    const rows=s.tables.filter(t=>!/^sqlite_/.test(t.name));
+    const ch=rows.filter(t=>(t.rows-(d0[t.name]||0))>0);
+    $("#db").innerHTML=`<h2>${rows.length} tables · ${kb(s.db_bytes)}</h2><div class="sm mu mono" style="word-break:break-all;margin-bottom:10px">${esc(s.db_path)}</div>
+     <div style="display:flex;flex-wrap:wrap;gap:8px">${rows.map(t=>{const dlt=t.rows-(d0[t.name]||0);return `<span class="pill ${dlt>0?"p-ok":""}" style="${dlt>0?"":"border-color:#ffffff22;color:var(--mu)"}">${esc(t.name)} ${t.rows}${dlt>0?` (+${dlt})`:""}</span>`}).join("")}</div>
+     <p class="sm mu" style="margin-top:12px">${ch.length?`Added during this demo: ${ch.map(t=>t.name).join(", ")}.`:"Nothing added yet."} In the full PRAMAAN this is a SQLite file on the station machine; here it is browser storage on this device.</p>`;
+  }catch(e){$("#db").textContent=e.message}
+  const hosts=[...new Set(performance.getEntriesByType("resource").map(r=>{try{return new URL(r.name).host}catch(e){return null}}).filter(Boolean).concat([location.host]))];
+  $("#nw").innerHTML=`<h2>Who did this app talk to?</h2><p>${hosts.map(h=>`<span class="pill ${h===location.host?"p-ok":"p-b"}">${esc(h)}</span>`).join(" ")}</p>
+   <p class="sm mu" style="margin-top:10px">${hosts.length===1?"Only this page. Nothing left this phone.":"Other hosts appear here."}</p>`;
+}
+
+function takeBack(){location.reload()}
+function resetDemo(){closeSheet();S.case=null;S.file=null;S.sha=null;S.hs=null;S.ev=null;S.receipt=null;S.entry=null;S.steps={};S.findings=null;go(1)}
+
+window.addEventListener("load",async()=>{await refreshUser();draw()});
+</script>
+</body>
+</html>
