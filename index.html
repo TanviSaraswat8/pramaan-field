@@ -276,12 +276,24 @@ async function liveCam(take){
 }
 
 /* ----- fingerprint ----- */
+
+/* ---------- visual fingerprint: a picture drawn from the SHA-256 digest ---------- */
+function hashprint(hex,px,mark){
+  px=px||150;const N=10,half=5,cs=px/N;const pal=["#ff8a3d","#ffb86b","#ff5a4d","#f4e9e0","#2fd08a","#e0a458","#c9553d","#7ad7c1"];
+  const bits=[];for(const ch of hex){const v=parseInt(ch,16);for(let b=3;b>=0;b--)bits.push((v>>b)&1)}
+  let k=0,r="";
+  for(let y=0;y<N;y++)for(let x=0;x<half;x++){
+    const on=bits[k%256],c=(bits[(k+1)%256]<<2)|(bits[(k+2)%256]<<1)|bits[(k+3)%256];k+=4;
+    if(!on)continue;const col=pal[c];
+    for(const xx of [x,N-1-x]){r+=`<rect x="${(xx*cs+1).toFixed(1)}" y="${(y*cs+1).toFixed(1)}" width="${(cs-2).toFixed(1)}" height="${(cs-2).toFixed(1)}" rx="${(cs*0.28).toFixed(1)}" fill="${col}"/>`}}
+  return `<svg viewBox="0 0 ${px} ${px}" width="${px}" height="${px}" role="img" aria-label="Fingerprint picture" style="background:#0d0806;border:1px solid #ff8a3d44;border-radius:14px;padding:6px;box-sizing:content-box">${r}</svg>`;
+}
 function s_hash(){
   const f=S.file;if(!f){go(2);return}
   $("#main").innerHTML=`<div><div class="mu sm">Step 3 of 6</div><h1>The video's fingerprint</h1><p class="mu" style="margin-top:6px">${esc(f.name)} · ${kb(f.size)}</p></div>
   <div class="card hi"><div class="stream mono" id="st"></div><div class="bar" style="margin-top:12px"><i id="pb"></i></div><div class="row" style="margin-top:8px"><div class="mu sm" id="pt">Reading the bytes…</div><div class="mu sm" style="text-align:right" id="pp">0%</div></div></div>
   <div class="card hide" id="res"><h2>SHA-256 digest</h2><div class="dig" id="dg"></div>
-    <div style="margin-top:14px" class="mu sm">Footprint code</div><div class="big" id="code"></div>
+    <div style="margin-top:14px" class="mu sm">Fingerprint picture (drawn from the digest)</div><div id="hp" style="margin-top:8px;display:flex;justify-content:center"></div><div style="margin-top:14px" class="mu sm">Footprint code</div><div class="big" id="code"></div>
     <div class="sm mu" style="margin-top:10px" id="chk"></div></div>
   <div class="card hide" id="tam"><h2>Now change one byte</h2><p class="sm mu">Imagine someone edits one tiny thing in the video after it was recorded.</p>
     <button class="sec" id="tb" style="margin-top:10px">Change 1 byte and fingerprint again</button><div id="tr" style="margin-top:12px"></div></div>`;
@@ -293,7 +305,7 @@ function s_hash(){
   }).then(async h=>{
     S.sha=h.hex;S.hs=h;$("#pt").textContent="Done. Every byte went in.";
     $("#res").classList.remove("hide");await reveal(S.sha);
-    $("#code").textContent=S.sha.slice(0,16).toUpperCase().match(/.{4}/g).join("-");
+    $("#hp").innerHTML=hashprint(S.sha,150);$("#code").textContent=S.sha.slice(0,16).toUpperCase().match(/.{4}/g).join("-");
     try{if(crypto&&crypto.subtle){const d=await crypto.subtle.digest("SHA-256",await f.arrayBuffer());const x=Array.from(new Uint8Array(d),b=>b.toString(16).padStart(2,"0")).join("");
       $("#chk").innerHTML=x===S.sha?`<span class="pill p-ok">✓ Checked again with the phone's built-in crypto: same answer</span>`:`<span class="pill p-b">Mismatch with built-in crypto</span>`}
       else $("#chk").textContent="Computed on this phone, in this page. Not sent anywhere."}catch(e){$("#chk").textContent="Computed on this phone, in this page. Not sent anywhere."}
@@ -319,7 +331,7 @@ async function tamper(){
   let diff=0,bits=0;const mark=[];for(let i=0;i<64;i++){if(S.sha[i]!==h2[i]){diff++;mark.push(i)}const x=parseInt(S.sha[i],16)^parseInt(h2[i],16);bits+=[0,1,1,2,1,2,2,3,1,2,2,3,2,3,3,4][x]}
   const grid=(h,m)=>`<div class="dig dig2">${h.match(/.{8}/g).map((s,g)=>`<span>${[...s].map((c,i)=>m&&m.includes(g*8+i)?`<b class="x" style="background:#ff5a4d44;color:#fff;border-radius:3px">${c}</b>`:c).join("")}</span>`).join("")}</div>`;
   $("#tr").innerHTML=`<p class="sm"><b>Byte ${abs.toLocaleString()} of ${n.toLocaleString()}</b> changed from <span class="mono">${old.toString(16).padStart(2,"0")}</span> to <span class="mono">${(old^1).toString(16).padStart(2,"0")}</span>. One bit.</p>
-  <div class="mu sm" style="margin:10px 0 6px">Original</div>${grid(S.sha)}<div class="mu sm" style="margin:10px 0 6px">After the change</div>${grid(h2,mark)}
+  <div class="row" style="margin:10px 0;gap:12px;justify-content:center"><div style="text-align:center"><div class="mu sm" style="margin-bottom:6px">Original</div>${hashprint(S.sha,120)}</div><div style="text-align:center"><div class="mu sm" style="margin-bottom:6px">One bit changed</div>${hashprint(h2,120)}</div></div><div class="mu sm" style="margin:10px 0 6px">Original</div>${grid(S.sha)}<div class="mu sm" style="margin:10px 0 6px">After the change</div>${grid(h2,mark)}
   <p style="margin-top:12px"><span class="pill p-b">${diff} of 64 characters changed</span> <span class="pill p-w">${bits} of 256 bits flipped</span></p>
   <p class="sm mu" style="margin-top:10px">That is why a sealed fingerprint cannot hide an edit.</p>`;
   b.textContent="Change another byte";b.disabled=false;
@@ -362,7 +374,7 @@ function askPin(){
 }
 function showSealed(){
   $("#sl").innerHTML=`<div class="stamp"><svg viewBox="0 0 170 170"><circle class="ring" cx="85" cy="85" r="76" fill="none" stroke="#2fd08a" stroke-width="8" stroke-linecap="round" transform="rotate(-90 85 85)"/><path class="chk" d="M52 88l22 22 44-48" fill="none" stroke="#2fd08a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-   <h2 style="text-align:center;color:var(--ok);font-size:22px">Sealed and signed</h2>
+   <h2 style="text-align:center;color:var(--ok);font-size:22px">Sealed and signed</h2><div style="display:flex;justify-content:center;margin-top:10px">${hashprint(S.sha,110)}</div>
    <dl class="kv" style="margin-top:10px"><dt>Receipt</dt><dd class="mono">${esc(S.receipt||"")}</dd><dt>Signed by</dt><dd>${esc(S.user?S.user.name:"")}</dd><dt>Key</dt><dd class="mono">${esc((S.entry&&S.entry.device_id)||"")}</dd><dt>Algorithm</dt><dd>Demo software key (the real station uses ECDSA P-256)</dd><dt>Ledger entry</dt><dd>#${esc(S.entry?S.entry.seq:"")}</dd></dl>`;
   setCta(`<button class="sec" onclick="showMeta()">Metadata report</button><button class="pri" onclick="go(5)">See the chain</button>`);
 }
